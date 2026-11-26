@@ -1,0 +1,1646 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Desafío HTML5 · Formularios, Tablas y Audio · IFCD0110</title>
+<style>
+  :root {
+    --bg-dark: #130b06;
+    --bg-card: #1f140d;
+    --bg-card-hover: #2c1d13;
+    --primary: #ff7b00;
+    --primary-light: #ffa726;
+    --primary-glow: rgba(255, 123, 0, 0.38);
+    --secondary: #ff5400;
+    --accent: #ffd166;
+    --text-main: #fff7ed;
+    --text-muted: #cbb4a0;
+    --success: #00e676;
+    --success-bg: rgba(0, 230, 118, 0.14);
+    --error: #ff4d6d;
+    --error-bg: rgba(255, 77, 109, 0.15);
+    --border: rgba(255, 167, 38, 0.16);
+    --radius: 16px;
+    --shadow: 0 10px 30px rgba(0, 0, 0, 0.52);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    height: 100%;
+    min-height: 100dvh;
+    background: radial-gradient(circle at top right, #2e190c, var(--bg-dark) 68%);
+    color: var(--text-main);
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+    line-height: 1.5;
+    overflow-x: hidden;
+  }
+
+  .app-shell {
+    display: flex;
+    flex-direction: column;
+    min-height: 100dvh;
+    max-width: 680px;
+    margin: 0 auto;
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  /* Pantallas */
+  .screen {
+    display: none;
+    flex-direction: column;
+    flex: 1;
+    padding: 20px 16px 104px;
+    animation: fadeIn 0.3s ease-out;
+  }
+
+  .screen.active {
+    display: flex;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Bienvenida */
+  .welcome-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    padding: 32px 24px;
+    margin: auto 0;
+    text-align: center;
+    box-shadow: var(--shadow);
+  }
+
+  .logo-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 84px;
+    height: 84px;
+    font-size: 46px;
+    background: linear-gradient(135deg, rgba(255, 123, 0, 0.2), rgba(255, 84, 0, 0.3));
+    border: 2px solid var(--primary);
+    border-radius: 24px;
+    margin-bottom: 18px;
+    box-shadow: 0 0 28px var(--primary-glow);
+  }
+
+  .course-pill {
+    display: inline-block;
+    background: rgba(255, 123, 0, 0.18);
+    color: #fdba74;
+    border: 1px solid rgba(255, 123, 0, 0.42);
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 5px 12px;
+    border-radius: 999px;
+    margin-bottom: 12px;
+  }
+
+  h1 {
+    font-size: clamp(1.65rem, 5vw, 2.15rem);
+    font-weight: 800;
+    line-height: 1.2;
+    margin-bottom: 14px;
+    background: linear-gradient(90deg, #ffffff, var(--primary-light));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .welcome-desc {
+    color: var(--text-muted);
+    font-size: 0.98rem;
+    margin-bottom: 22px;
+  }
+
+  .tags-container {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 22px;
+  }
+
+  .topic-tag {
+    background: rgba(255, 167, 38, 0.08);
+    border: 1px solid var(--border);
+    padding: 6px 12px;
+    border-radius: 10px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text-main);
+  }
+
+  .notice-box {
+    background: rgba(255, 209, 102, 0.09);
+    border: 1px dashed rgba(255, 209, 102, 0.45);
+    border-radius: 14px;
+    padding: 12px 14px;
+    font-size: 0.86rem;
+    color: #fde68a;
+  }
+
+  /* Header Juego */
+  .game-header {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px 16px;
+    margin-bottom: 16px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+  }
+
+  .stats-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+    font-size: 0.9rem;
+    font-weight: 700;
+  }
+
+  .progress-label {
+    color: var(--text-muted);
+  }
+
+  .badges-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .stat-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 800;
+  }
+
+  .score-pill {
+    background: rgba(255, 123, 0, 0.18);
+    color: var(--primary-light);
+    border: 1px solid rgba(255, 123, 0, 0.4);
+  }
+
+  .streak-pill {
+    background: rgba(255, 209, 102, 0.16);
+    color: var(--accent);
+    border: 1px solid rgba(255, 209, 102, 0.38);
+  }
+
+  .progress-track {
+    width: 100%;
+    height: 8px;
+    background: rgba(255, 255, 255, 0.08);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--secondary), var(--accent));
+    border-radius: 999px;
+    transition: width 0.35s ease;
+  }
+
+  /* Tarjeta de Pregunta */
+  .question-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 20px 18px;
+    margin-bottom: 16px;
+    box-shadow: var(--shadow);
+  }
+
+  .question-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .module-tag {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--primary-light);
+    background: rgba(255, 123, 0, 0.14);
+    padding: 4px 10px;
+    border-radius: 8px;
+  }
+
+  .surprise-active-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.78rem;
+    font-weight: 800;
+    color: #1a0c04;
+    background: var(--accent);
+    padding: 4px 10px;
+    border-radius: 8px;
+    animation: pulseBadge 1.5s infinite;
+  }
+
+  @keyframes pulseBadge {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.04); }
+  }
+
+  .question-text {
+    font-size: clamp(1.06rem, 3.8vw, 1.24rem);
+    font-weight: 700;
+    color: var(--text-main);
+    word-break: break-word;
+  }
+
+  /* Opciones */
+  .options-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+
+  .option-btn {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    width: 100%;
+    min-height: 62px;
+    padding: 12px 16px;
+    background: var(--bg-card);
+    border: 2px solid var(--border);
+    border-radius: var(--radius);
+    color: var(--text-main);
+    font-family: inherit;
+    font-size: 0.98rem;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+    transition: transform 0.12s ease, border-color 0.2s ease, background-color 0.2s ease;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+  }
+
+  .option-btn:hover:not(:disabled) {
+    background: var(--bg-card-hover);
+    border-color: rgba(255, 123, 0, 0.65);
+  }
+
+  .option-btn:active:not(:disabled) {
+    transform: scale(0.985);
+  }
+
+  .option-btn:disabled {
+    cursor: default;
+  }
+
+  .option-letter {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: rgba(255, 123, 0, 0.15);
+    color: var(--primary-light);
+    font-weight: 800;
+    font-size: 0.92rem;
+  }
+
+  .option-text {
+    flex: 1;
+    word-break: break-word;
+  }
+
+  .option-btn.correct {
+    background: var(--success-bg);
+    border-color: var(--success);
+    color: #ffffff;
+  }
+
+  .option-btn.correct .option-letter {
+    background: var(--success);
+    color: #062814;
+  }
+
+  .option-btn.wrong {
+    background: var(--error-bg);
+    border-color: var(--error);
+    color: #ffffff;
+  }
+
+  .option-btn.wrong .option-letter {
+    background: var(--error);
+    color: #ffffff;
+  }
+
+  .option-btn.eliminated {
+    opacity: 0.28;
+    text-decoration: line-through;
+    pointer-events: none;
+  }
+
+  /* Retroalimentación */
+  .feedback-area {
+    display: none;
+    flex-direction: column;
+    gap: 12px;
+    animation: fadeIn 0.25s ease-out;
+  }
+
+  .feedback-area.visible {
+    display: flex;
+  }
+
+  .feedback-banner {
+    border-radius: var(--radius);
+    padding: 16px;
+    border: 1px solid transparent;
+  }
+
+  .feedback-banner.success {
+    background: var(--success-bg);
+    border-color: var(--success);
+  }
+
+  .feedback-banner.error {
+    background: var(--error-bg);
+    border-color: var(--error);
+  }
+
+  .feedback-title {
+    font-size: 1.1rem;
+    font-weight: 800;
+    margin-bottom: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .feedback-banner.success .feedback-title { color: var(--success); }
+  .feedback-banner.error .feedback-title { color: #ff8fa3; }
+
+  .feedback-sub {
+    font-size: 0.92rem;
+    color: var(--text-main);
+  }
+
+  .explanation-box {
+    background: #271910;
+    border-left: 4px solid var(--primary);
+    border-radius: 12px;
+    padding: 14px 16px;
+  }
+
+  .explanation-label {
+    font-size: 0.78rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--primary-light);
+    margin-bottom: 5px;
+  }
+
+  .explanation-text {
+    font-size: 0.93rem;
+    color: #ffedd5;
+  }
+
+  .joke-card {
+    background: linear-gradient(135deg, rgba(255, 84, 0, 0.18), rgba(255, 209, 102, 0.1));
+    border: 1px solid rgba(255, 123, 0, 0.45);
+    border-radius: 14px;
+    padding: 14px 16px;
+  }
+
+  .joke-header {
+    font-size: 0.82rem;
+    font-weight: 800;
+    color: var(--accent);
+    margin-bottom: 4px;
+  }
+
+  .joke-body {
+    font-size: 0.92rem;
+    color: var(--text-main);
+  }
+
+  .chest-toast {
+    background: linear-gradient(135deg, rgba(255, 209, 102, 0.22), rgba(255, 123, 0, 0.2));
+    border: 1px solid var(--accent);
+    border-radius: 14px;
+    padding: 12px 16px;
+    font-weight: 800;
+    color: var(--accent);
+    text-align: center;
+    font-size: 0.96rem;
+  }
+
+  /* Barra inferior fija (zona del pulgar) */
+  .bottom-bar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+    background: linear-gradient(to top, var(--bg-dark) 75%, rgba(19, 11, 6, 0));
+    z-index: 40;
+    display: flex;
+    justify-content: center;
+  }
+
+  .bottom-bar-inner {
+    width: 100%;
+    max-width: 648px;
+  }
+
+  .primary-btn {
+    width: 100%;
+    min-height: 60px;
+    border: none;
+    border-radius: var(--radius);
+    background: linear-gradient(135deg, var(--primary-light), var(--secondary));
+    color: #160a03;
+    font-family: inherit;
+    font-size: 1.05rem;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    cursor: pointer;
+    box-shadow: 0 8px 24px var(--primary-glow);
+    transition: transform 0.12s ease, opacity 0.2s ease, filter 0.2s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .primary-btn:hover:not(:disabled) {
+    filter: brightness(1.06);
+  }
+
+  .primary-btn:active:not(:disabled) {
+    transform: scale(0.985);
+  }
+
+  .primary-btn.hidden {
+    display: none;
+  }
+
+  /* Modal Sorpresa Pre-pregunta */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(12, 6, 3, 0.86);
+    backdrop-filter: blur(6px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    z-index: 100;
+    animation: fadeIn 0.25s ease-out;
+  }
+
+  .modal-overlay.active {
+    display: flex;
+  }
+
+  .modal-card {
+    background: var(--bg-card);
+    border: 2px solid var(--accent);
+    border-radius: 24px;
+    padding: 28px 22px;
+    max-width: 400px;
+    width: 100%;
+    text-align: center;
+    box-shadow: 0 0 40px rgba(255, 123, 0, 0.32);
+  }
+
+  .modal-icon {
+    font-size: 54px;
+    margin-bottom: 12px;
+    display: inline-block;
+  }
+
+  .modal-title {
+    font-size: 1.35rem;
+    font-weight: 800;
+    color: var(--accent);
+    margin-bottom: 8px;
+  }
+
+  .modal-desc {
+    color: var(--text-main);
+    font-size: 0.96rem;
+    margin-bottom: 22px;
+  }
+
+  /* Pantalla Final */
+  .results-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    padding: 28px 20px;
+    margin: auto 0;
+    text-align: center;
+    box-shadow: var(--shadow);
+  }
+
+  .result-trophy {
+    font-size: 56px;
+    margin-bottom: 10px;
+  }
+
+  .result-score-big {
+    font-size: 2.6rem;
+    font-weight: 900;
+    color: var(--primary-light);
+    line-height: 1.1;
+    margin: 8px 0 4px;
+  }
+
+  .result-subtitle {
+    color: var(--text-muted);
+    font-size: 0.92rem;
+    margin-bottom: 20px;
+  }
+
+  .metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  .metric-box {
+    background: rgba(255, 167, 38, 0.06);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px 10px;
+  }
+
+  .metric-val {
+    font-size: 1.35rem;
+    font-weight: 800;
+    color: var(--text-main);
+  }
+
+  .metric-lbl {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  .motivation-box {
+    background: rgba(255, 123, 0, 0.14);
+    border: 1px solid rgba(255, 123, 0, 0.4);
+    border-radius: 14px;
+    padding: 14px 16px;
+    font-size: 0.96rem;
+    font-weight: 600;
+    color: #ffedd5;
+  }
+
+  /* Canvas Confeti */
+  #confetti-canvas {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 90;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="confetti-canvas"></canvas>
+
+<div class="app-shell">
+  <!-- PANTALLA 1: BIENVENIDA -->
+  <section id="screen-welcome" class="screen active" aria-labelledby="game-title">
+    <div class="welcome-card">
+      <div class="logo-badge" aria-hidden="true">🔥</div>
+      <div class="course-pill">Certificado de Profesionalidad IFCD0110</div>
+      <h1 id="game-title">Desafío HTML5 · Nivel 2</h1>
+      <p class="welcome-desc">
+        Pon a prueba tu dominio sobre semántica avanzada de texto, tablas, formularios interactivos, audio y descarga de ficheros.
+      </p>
+      <div class="tags-container">
+        <span class="topic-tag">📝 Texto y semántica</span>
+        <span class="topic-tag">📊 Tablas HTML</span>
+        <span class="topic-tag">📋 Formularios</span>
+        <span class="topic-tag">🎧 Audio y estilos</span>
+      </div>
+      <div class="notice-box">
+        🎲 <strong>Orden 100% Aleatorio + Sorpresas:</strong> Tanto las 30 preguntas como sus opciones se mezclan en cada partida y reintento, incluyendo comodines, escudos, cofres y pausas de humor.
+      </div>
+    </div>
+  </section>
+
+  <!-- PANTALLA 2: JUEGO -->
+  <section id="screen-game" class="screen" aria-live="polite">
+    <header class="game-header">
+      <div class="stats-row">
+        <span id="progress-text" class="progress-label">Pregunta 1 de 30</span>
+        <div class="badges-group">
+          <span id="streak-badge" class="stat-pill streak-pill" title="Racha y multiplicador">🔥 0 (×1)</span>
+          <span id="score-badge" class="stat-pill score-pill">💎 0 pts</span>
+        </div>
+      </div>
+      <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress-bar-container">
+        <div id="progress-fill" class="progress-fill"></div>
+      </div>
+    </header>
+
+    <article class="question-card">
+      <div class="question-meta">
+        <span id="question-topic" class="module-tag">IFCD0110 · HTML5</span>
+        <span id="active-surprise-tag" class="surprise-active-badge" style="display:none;"></span>
+      </div>
+      <h2 id="question-text" class="question-text"></h2>
+    </article>
+
+    <div id="options-container" class="options-grid" role="group" aria-label="Opciones de respuesta"></div>
+
+    <div id="feedback-area" class="feedback-area">
+      <div id="feedback-banner" class="feedback-banner">
+        <div class="feedback-title">
+          <span id="feedback-heading"></span>
+          <span id="feedback-points"></span>
+        </div>
+        <p id="feedback-subtext" class="feedback-sub"></p>
+      </div>
+
+      <div id="chest-toast" class="chest-toast" style="display:none;"></div>
+
+      <div class="explanation-box">
+        <div class="explanation-label">💡 Explicación didáctica</div>
+        <div id="explanation-text" class="explanation-text"></div>
+      </div>
+
+      <div id="joke-card" class="joke-card" style="display:none;">
+        <div class="joke-header">😂 Pausa de humor</div>
+        <div id="joke-text" class="joke-body"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PANTALLA 3: FINAL -->
+  <section id="screen-results" class="screen" aria-labelledby="results-title">
+    <div class="results-card">
+      <div id="result-trophy" class="result-trophy" aria-hidden="true">🏆</div>
+      <div class="course-pill">Resultados Finales · IFCD0110</div>
+      <h1 id="results-title">¡Desafío Completado!</h1>
+      <div id="final-score" class="result-score-big">0 pts</div>
+      <p class="result-subtitle">Puntuación total acumulada</p>
+
+      <div class="metrics-grid">
+        <div class="metric-box">
+          <div id="metric-accuracy" class="metric-val">0%</div>
+          <div class="metric-lbl">Porcentaje de aciertos</div>
+        </div>
+        <div class="metric-box">
+          <div id="metric-fraction" class="metric-val">0 / 30</div>
+          <div class="metric-lbl">Aciertos / Total</div>
+        </div>
+        <div class="metric-box">
+          <div id="metric-streak" class="metric-val">0</div>
+          <div class="metric-lbl">Mejor racha</div>
+        </div>
+        <div class="metric-box">
+          <div id="metric-surprises" class="metric-val">0</div>
+          <div class="metric-lbl">Sorpresas encontradas</div>
+        </div>
+      </div>
+
+      <div id="motivation-box" class="motivation-box"></div>
+    </div>
+  </section>
+
+  <!-- BOTÓN DE ACCIÓN PRINCIPAL FIJO -->
+  <div class="bottom-bar">
+    <div class="bottom-bar-inner">
+      <button id="btn-start" class="primary-btn" type="button">🚀 Iniciar Desafío</button>
+      <button id="btn-next" class="primary-btn hidden" type="button">Siguiente Pregunta ➔</button>
+      <button id="btn-restart" class="primary-btn hidden" type="button">🔄 Reintentar Desafío</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL SORPRESA PRE-PREGUNTA -->
+<div id="surprise-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+  <div class="modal-card">
+    <div id="modal-icon" class="modal-icon">⚡</div>
+    <h3 id="modal-title" class="modal-title">¡Sorpresa Activa!</h3>
+    <p id="modal-desc" class="modal-desc"></p>
+    <button id="btn-modal-go" class="primary-btn" type="button">¡Vamos!</button>
+  </div>
+</div>
+
+<script>
+(() => {
+  const QUESTIONS = [
+    // Bloque 1: Estructura básica, texto y semántica
+    {
+      topic: "Estructura, texto y semántica",
+      question: "¿Qué indica <!DOCTYPE html> al inicio de un documento?",
+      options: [
+        "Que el archivo se va a ejecutar en un servidor local",
+        "Que el documento utiliza el estándar HTML5",
+        "El idioma principal de la página web",
+        "Que la página incluye hojas de estilo externas"
+      ],
+      correctIndex: 1,
+      explanation: "Declara que estamos usando HTML5 y evita que el navegador entre en \"modo quirks\" (compatibilidad antigua) y renderice de forma impredecible."
+    },
+    {
+      topic: "Estructura, texto y semántica",
+      question: "¿Dónde se coloca habitualmente <meta charset=\"UTF-8\">?",
+      options: [
+        "Dentro de <body>",
+        "Dentro de <head>",
+        "Al final del documento, tras </html>",
+        "Dentro de <form>"
+      ],
+      correctIndex: 1,
+      explanation: "<head> guarda la configuración y metadatos del documento, como la codificación UTF-8 para que se vean bien tildes, eñes y símbolos."
+    },
+    {
+      topic: "Estructura, texto y semántica",
+      question: "¿Cuál es la diferencia principal entre <strong> y <b> en HTML5?",
+      options: [
+        "<b> es de HTML5 y <strong> está obsoleta",
+        "<strong> indica importancia fuerte o urgencia; <b> es solo destaque visual sin peso semántico extra",
+        "<b> muestra el texto en cursiva y <strong> en negrita",
+        "No tienen ninguna diferencia ni de significado ni de uso"
+      ],
+      correctIndex: 1,
+      explanation: "Ambas suelen verse en negrita por defecto, pero <strong> aporta significado de importancia/urgencia (útil para accesibilidad y SEO) y <b> se reserva para destacar visualmente sin añadir importancia."
+    },
+    {
+      topic: "Estructura, texto y semántica",
+      question: "¿Qué etiqueta es más adecuada para resaltar un fragmento de texto por relevancia puntual en un contexto (como un subrayador o una coincidencia de búsqueda)?",
+      options: [
+        "<mark>",
+        "<small>",
+        "<code>",
+        "<br>"
+      ],
+      correctIndex: 0,
+      explanation: "<mark> marca texto relevante dentro de un contexto concreto (por defecto suele pintarse con fondo amarillo), a diferencia de <strong> que indica importancia estructural o urgencia."
+    },
+    {
+      topic: "Estructura, texto y semántica",
+      question: "¿Para qué se emplea habitualmente <em> frente a <i>?",
+      options: [
+        "<em> para fórmulas químicas y <i> para enlaces",
+        "<em> para énfasis de entonación que matiza la frase; <i> para términos técnicos, extranjerismos o cambios de voz",
+        "<em> para letra pequeña y <i> para tachados",
+        "<i> obliga a poner el texto en mayúsculas"
+      ],
+      correctIndex: 1,
+      explanation: "<em> cambia el énfasis o intención al leer/hablar, mientras que <i> se usa para tecnicismos, palabras en otro idioma o matices sin énfasis de urgencia."
+    },
+    {
+      topic: "Estructura, texto y semántica",
+      question: "¿Qué pareja de etiquetas representa texto eliminado (tachado) y texto insertado (subrayado)?",
+      options: [
+        "<sub> y <sup>",
+        "<del> y <ins>",
+        "<b> y <strong>",
+        "<mark> y <small>"
+      ],
+      correctIndex: 1,
+      explanation: "<del> marca contenido eliminado/tachado y <ins> marca contenido añadido/insertado, algo muy útil para mostrar cambios de precios, horarios o correcciones."
+    },
+    {
+      topic: "Estructura, texto y semántica",
+      question: "¿Cuál de estos pares muestra correctamente un subíndice y un superíndice?",
+      options: [
+        "<mark> y <code>",
+        "<br> y <hr>",
+        "<sub> y <sup>",
+        "<del> y <small>"
+      ],
+      correctIndex: 2,
+      explanation: "<sub> crea subíndices (como el 2 en H₂O) y <sup> crea superíndices (como el 2 en x²)."
+    },
+    {
+      topic: "Estructura, texto y semántica",
+      question: "¿Qué etiqueta muestra un fragmento de código informático con tipografía monoespaciada por defecto?",
+      options: [
+        "<code>",
+        "<small>",
+        "<section>",
+        "<label>"
+      ],
+      correctIndex: 0,
+      explanation: "<code> indica que el texto es código (por ejemplo, el nombre de una etiqueta o instrucción) y suele mostrarse en fuente monoespaciada."
+    },
+    {
+      topic: "Estructura, texto y semántica",
+      question: "¿Qué etiqueta suele utilizarse para notas legales, aclaraciones secundarias o \"letra pequeña\"?",
+      options: [
+        "<h1>",
+        "<small>",
+        "<em>",
+        "<ins>"
+      ],
+      correctIndex: 1,
+      explanation: "<small> representa comentarios secundarios o letra pequeña, como avisos de condiciones o IVA no incluido."
+    },
+    {
+      topic: "Estructura, texto y semántica",
+      question: "¿Qué hace la etiqueta <hr>?",
+      options: [
+        "Inserta una fila en una tabla",
+        "Crea un salto de línea dentro de un párrafo",
+        "Dibuja una línea horizontal separadora entre bloques o temas",
+        "Define el encabezado de una columna"
+      ],
+      correctIndex: 2,
+      explanation: "<hr> (Horizontal Rule) representa un cambio temático o separación visual horizontal entre secciones o bloques."
+    },
+
+    // Bloque 2: Tablas HTML
+    {
+      topic: "Tablas HTML",
+      question: "En una <table>, ¿qué etiqueta define una fila (table row)?",
+      options: [
+        "<td>",
+        "<th>",
+        "<tr>",
+        "<caption>"
+      ],
+      correctIndex: 2,
+      explanation: "<tr> agrupa las celdas que forman una fila horizontal dentro de la tabla."
+    },
+    {
+      topic: "Tablas HTML",
+      question: "¿Cuál es la diferencia habitual entre <th> y <td>?",
+      options: [
+        "<th> es una celda de encabezado y <td> es una celda de datos normal",
+        "<th> solo sirve para números y <td> solo para texto",
+        "<td> va fuera de <tr> y <th> va dentro de <form>",
+        "No existe <th> en HTML"
+      ],
+      correctIndex: 0,
+      explanation: "<th> marca celdas de encabezado (suelen verse centradas y en negrita por defecto), mientras que <td> contiene los datos de cada casilla."
+    },
+    {
+      topic: "Tablas HTML",
+      question: "¿Qué propiedad CSS fusiona los bordes dobles de las celdas de una tabla en una sola línea limpia?",
+      options: [
+        "text-decoration: none;",
+        "border-collapse: collapse;",
+        "display: inline-block;",
+        "preload: metadata;"
+      ],
+      correctIndex: 1,
+      explanation: "border-collapse: collapse; colapsa los bordes adyacentes de tabla y celdas para que no se vean dobles líneas separadas."
+    },
+    {
+      topic: "Tablas HTML",
+      question: "En el atributo cellpadding=\"10\" de una tabla, ¿qué controla ese valor?",
+      options: [
+        "El número total de filas de la tabla",
+        "El espacio de relleno interior entre el borde de la celda y su contenido",
+        "El color de fondo de los encabezados",
+        "El ancho máximo de la ventana"
+      ],
+      correctIndex: 1,
+      explanation: "cellpadding añade espacio interior dentro de cada celda para que el texto no quede pegado a los bordes."
+    },
+
+    // Bloque 3: Formularios, radio, checkbox y controles
+    {
+      topic: "Formularios y controles",
+      question: "¿Qué atributo de un <input> define el nombre/clave con el que viajará el dato al enviarse el formulario?",
+      options: [
+        "placeholder",
+        "name",
+        "for",
+        "type"
+      ],
+      correctIndex: 1,
+      explanation: "Si un <input> no tiene atributo name, su valor no se envía con los datos del formulario al procesar la petición."
+    },
+    {
+      topic: "Formularios y controles",
+      question: "¿Cómo se vincula una etiqueta <label> con su <input> para que al hacer clic en el texto se active o enfoque el control?",
+      options: [
+        "Poniendo el mismo valor en for (en <label>) y en id (en <input>)",
+        "Poniendo el mismo valor en href y en name",
+        "Escribiendo required dentro de <label>",
+        "No es posible vincularlos sin JavaScript"
+      ],
+      correctIndex: 0,
+      explanation: "label usa for=\"id_del_input\" para apuntar al id único del <input>, mejorando mucho la accesibilidad y la comodidad al hacer clic."
+    },
+    {
+      topic: "Formularios y controles",
+      question: "¿Cuál es la regla clave para que varios <input type=\"radio\"> funcionen como un grupo excluyente (solo se pueda elegir uno)?",
+      options: [
+        "Que todos tengan el mismo id y distinto name",
+        "Que todos tengan exactamente el mismo name y distinto value",
+        "Que lleven el atributo multiple",
+        "Que estén dentro de una <table>"
+      ],
+      correctIndex: 1,
+      explanation: "Compartir el mismo name agrupa los radio para que al marcar uno se desmarquen los demás; el id debe ser único en cada uno y el value identifica qué opción se eligió."
+    },
+    {
+      topic: "Formularios y controles",
+      question: "Si un <input type=\"checkbox\" name=\"boletin\" value=\"si\"> NO está marcado al enviar el formulario, ¿qué ocurre?",
+      options: [
+        "Se envía boletin=\"no\" automáticamente",
+        "Se envía boletin=\"\" vacío",
+        "El navegador no envía el campo boletin en el envío",
+        "El formulario se cancela siempre por error"
+      ],
+      correctIndex: 2,
+      explanation: "Un checkbox desmarcado simplemente no se incluye en los datos enviados; solo se envía su name y value si está marcado."
+    },
+    {
+      topic: "Formularios y controles",
+      question: "¿Qué diferencia principal hay en el comportamiento del usuario entre type=\"radio\" y type=\"checkbox\"?",
+      options: [
+        "radio permite marcar varios a la vez y checkbox solo uno",
+        "radio es de selección excluyente en su grupo (uno) y checkbox es independiente/múltiple",
+        "checkbox solo sirve para correos electrónicos",
+        "radio no admite etiqueta <label>"
+      ],
+      correctIndex: 1,
+      explanation: "Los radio de un mismo grupo eligen una única opción excluyente; los checkbox actúan de forma independiente (pueden marcarse uno, varios o ninguno)."
+    },
+    {
+      topic: "Formularios y controles",
+      question: "¿Qué hace el atributo required en un <input type=\"text\"> o <input type=\"email\">?",
+      options: [
+        "Cambia el color del borde a verde automáticamente",
+        "Impide enviar el formulario si el campo está vacío (y en email exige formato de correo)",
+        "Convierte el texto en contraseña oculta",
+        "Hace que el campo sea de solo lectura"
+      ],
+      correctIndex: 1,
+      explanation: "required activa la validación nativa del navegador para exigir que se rellene el campo antes de enviar el <form>."
+    },
+    {
+      topic: "Formularios y controles",
+      question: "¿Para qué sirve el atributo placeholder en un campo de texto?",
+      options: [
+        "Para guardar el valor definitivo que se envía al servidor",
+        "Para mostrar un texto de ayuda o ejemplo dentro del campo mientras está vacío",
+        "Para obligar a escribir en mayúsculas",
+        "Para enlazar el campo con una hoja de estilos"
+      ],
+      correctIndex: 1,
+      explanation: "placeholder muestra una pista visual dentro de la caja que desaparece en cuanto el usuario escribe; no sustituye a <label> ni es el valor introducido."
+    },
+    {
+      topic: "Formularios y controles",
+      question: "¿Qué atributo de <form> indica la ruta o URL a la que se envían los datos al pulsar el botón de envío?",
+      options: [
+        "action",
+        "accept",
+        "download",
+        "controls"
+      ],
+      correctIndex: 0,
+      explanation: "action especifica el destino al que se enviará el formulario (en pruebas locales suele ponerse # para no cambiar de ruta)."
+    },
+    {
+      topic: "Formularios y controles",
+      question: "¿Qué atributo en <form> es necesario añadir junto a method=\"POST\" cuando el formulario envía archivos adjuntos (<input type=\"file\">)?",
+      options: [
+        "enctype=\"multipart/form-data\"",
+        "preload=\"metadata\"",
+        "target=\"_blank\"",
+        "cellspacing=\"0\""
+      ],
+      correctIndex: 0,
+      explanation: "enctype=\"multipart/form-data\" permite codificar y enviar archivos binarios junto con el resto de campos mediante POST."
+    },
+    {
+      topic: "Formularios y controles",
+      question: "En <input type=\"file\">, ¿para qué sirve el atributo accept?",
+      options: [
+        "Para reproducir el archivo automáticamente al cargarse la página",
+        "Para sugerir/filtrar qué extensiones o tipos de archivo muestra el selector al usuario",
+        "Para cambiar el nombre del archivo al descargarlo",
+        "Para crear una tabla con los archivos subidos"
+      ],
+      correctIndex: 1,
+      explanation: "accept (por ejemplo, .pdf,.jpg,.png o audio/*) filtra los tipos de archivo en el diálogo de selección del sistema como ayuda al usuario."
+    },
+
+    // Bloque 4: Audio, descarga de ficheros y estilos en línea
+    {
+      topic: "Audio, descargas y estilos",
+      question: "En la etiqueta <audio>, ¿qué atributo es imprescindible para que el usuario vea los controles de reproducción (play, pausa, volumen, barra)?",
+      options: [
+        "controls",
+        "download",
+        "required",
+        "enctype"
+      ],
+      correctIndex: 0,
+      explanation: "Sin controls, el navegador no muestra el reproductor visible en la interfaz."
+    },
+    {
+      topic: "Audio, descargas y estilos",
+      question: "¿Qué función cumple la etiqueta <source> dentro de <audio>?",
+      options: [
+        "Crear un botón de envío de formulario",
+        "Indicar la ruta (src) y el tipo MIME (type) del archivo de audio (permitiendo alternativas)",
+        "Aplicar un borde redondeado al reproductor",
+        "Forzar la descarga del archivo en formato ZIP"
+      ],
+      correctIndex: 1,
+      explanation: "<source src=\"...\" type=\"...\"> especifica el archivo de audio y su formato (por ejemplo, audio/mpeg para MP3), y permite poner varios formatos de respaldo."
+    },
+    {
+      topic: "Audio, descargas y estilos",
+      question: "¿Qué ocurre si escribes el texto \"Tu navegador no soporta audio HTML5.\" directamente dentro de <audio>...</audio>?",
+      options: [
+        "Se muestra siempre debajo de la barra de reproducción",
+        "Solo se muestra si el navegador no soporta la etiqueta <audio>",
+        "Se lee como título principal de la página",
+        "Se envía como dato oculto al pulsar submit"
+      ],
+      correctIndex: 1,
+      explanation: "El contenido interior de <audio> (fuera de las etiquetas <source>) actúa como texto alternativo de respaldo para navegadores antiguos sin soporte de audio HTML5."
+    },
+    {
+      topic: "Audio, descargas y estilos",
+      question: "¿Qué consigue el atributo download en un enlace <a href=\"guia.pdf\" download=\"Guia_Final.pdf\">?",
+      options: [
+        "Que el enlace abra el PDF en una ventana emergente sin descargarlo",
+        "Que el navegador descargue el archivo al equipo en vez de abrirlo, sugiriendo Guia_Final.pdf como nombre",
+        "Que el archivo se suba automáticamente a un servidor",
+        "Que el enlace se oculte en dispositivos móviles"
+      ],
+      correctIndex: 1,
+      explanation: "download indica que se descargue el recurso enlazado y, si se le asigna un valor, propone ese nombre de archivo al guardar."
+    },
+    {
+      topic: "Audio, descargas y estilos",
+      question: "En la captura del ejercicio, el enlace de descarga (<a>) se veía con aspecto de botón (fondo gris, borde redondeado, relleno interior y sin subrayado). ¿Por qué ocurría eso?",
+      options: [
+        "Porque cualquier <a> con download siempre se pinta como un botón en HTML5",
+        "Por los estilos CSS aplicados en style=\"...\" (display: inline-block, padding, border, border-radius, background-color, text-decoration: none)",
+        "Porque en realidad estaba escrito con <button type=\"submit\">",
+        "Porque se había puesto required dentro del enlace"
+      ],
+      correctIndex: 1,
+      explanation: "Sin estilos, un <a> se ve como un enlace de texto normal; su aspecto de botón proviene de las propiedades CSS aplicadas a la etiqueta."
+    },
+    {
+      topic: "Audio, descargas y estilos",
+      question: "¿Cuál es una de las ventajas de pasar los estilos que pusimos en style=\"...\" a un archivo .css externo la próxima semana?",
+      options: [
+        "Que HTML deja de necesitar <!DOCTYPE html>",
+        "Que se limpia el HTML, se facilita el mantenimiento y se pueden reutilizar estilos sin repetir código en cada etiqueta",
+        "Que ya no hace falta poner name en los campos de <form>",
+        "Que los archivos .mp3 se comprimen automáticamente"
+      ],
+      correctIndex: 1,
+      explanation: "Separar estructura (HTML) y presentación (CSS) hace el código más ordenado, fácil de mantener y reutilizable en varias páginas o elementos."
+    }
+  ];
+
+  const JOKES = [
+    "— ¿Por qué los desarrolladores web odian salir al campo? — Porque hay demasiados *bugs* y cero cobertura Wi-Fi.",
+    "Un `<input type=\"checkbox\">` y un `<input type=\"radio\">` entran en un bar. El radio dice: «Aquí solo mando yo». El checkbox responde: «Tranquilo, yo me apunto a todo».",
+    "— ¿Cuál es el colmo de un formulario web? — Tener crisis de identidad porque olvidaron ponerle `name` y nadie lo reconoce al enviarse.",
+    "Había una vez un desarrollador que olvidó cerrar una etiqueta `<strong>`... y desde ese día habla en negrita todo el rato.",
+    "— Doctor, veo bordes dobles por todas partes. — Tranquilo, tómate un `border-collapse: collapse;` cada 8 horas.",
+    "Si envías un archivo por `<form>` sin `enctype=\"multipart/form-data\"`, el servidor solo recibe los buenos deseos.",
+    "Dos etiquetas `<label>` se encuentran por la calle: «¿Y tu `<input>`?» — «Se quedó en casa sin `id` y perdimos el contacto».",
+    "— ¿Por qué `<mark>` siempre destaca en clase? — Porque nació subrayado en amarillo fluorescente.",
+    "El terror de todo estudiante de HTML: poner el mismo `id` a cinco botones `radio` distintos y esperar que funcione a la primera.",
+    "— ¿En qué se parece una página sin `<!DOCTYPE html>` a un lunes sin café? — En que ambos entran en modo *quirks* sin avisar."
+  ];
+
+  const CHEER_MESSAGES = [
+    "¡Brillante! Formulario validado sin un solo fallo.",
+    "¡Clavado! El navegador ha procesado tu respuesta a la primera.",
+    "¡Nivel Senior! Dominas formularios, tablas y multimedia como nadie.",
+    "¡F5 de gloria! Respuesta impecable.",
+    "¡Espectacular! Ni el validador del W3C te pone una pega."
+  ];
+
+  const SURPRISE_TYPES = [
+    {
+      id: "double",
+      icon: "⚡",
+      title: "¡Pregunta Doble!",
+      badge: "⚡ Puntos ×2",
+      desc: "Si aciertas esta pregunta, ¡los puntos ganados se multiplican por 2!"
+    },
+    {
+      id: "fifty",
+      icon: "🎁",
+      title: "¡Comodín 50/50!",
+      badge: "🎁 50/50 Activo",
+      desc: "Se han eliminado automáticamente dos opciones incorrectas para ayudarte."
+    },
+    {
+      id: "shield",
+      icon: "🛡️",
+      title: "¡Escudo de Racha!",
+      badge: "🛡️ Escudo Activo",
+      desc: "Estás protegido: si fallas esta pregunta, conservarás tu racha intacta."
+    }
+  ];
+
+  // Estado en memoria
+  let state = {
+    deck: [],
+    lastQuestionKey: "",
+    currentIndex: 0,
+    score: 0,
+    correctCount: 0,
+    streak: 0,
+    bestStreak: 0,
+    surprisesFound: 0,
+    preSurprisesUsed: 0,
+    lastPreSurpriseIndex: -99,
+    activeSurprise: null,
+    answered: false,
+    jokePool: [],
+    modalOpen: false
+  };
+
+  // Referencias DOM
+  const screens = {
+    welcome: document.getElementById("screen-welcome"),
+    game: document.getElementById("screen-game"),
+    results: document.getElementById("screen-results")
+  };
+
+  const btnStart = document.getElementById("btn-start");
+  const btnNext = document.getElementById("btn-next");
+  const btnRestart = document.getElementById("btn-restart");
+  const progressText = document.getElementById("progress-text");
+  const streakBadge = document.getElementById("streak-badge");
+  const scoreBadge = document.getElementById("score-badge");
+  const progressFill = document.getElementById("progress-fill");
+  const progressBarContainer = document.getElementById("progress-bar-container");
+  const questionTopic = document.getElementById("question-topic");
+  const activeSurpriseTag = document.getElementById("active-surprise-tag");
+  const questionText = document.getElementById("question-text");
+  const optionsContainer = document.getElementById("options-container");
+
+  const feedbackArea = document.getElementById("feedback-area");
+  const feedbackBanner = document.getElementById("feedback-banner");
+  const feedbackHeading = document.getElementById("feedback-heading");
+  const feedbackPoints = document.getElementById("feedback-points");
+  const feedbackSubtext = document.getElementById("feedback-subtext");
+  const chestToast = document.getElementById("chest-toast");
+  const explanationText = document.getElementById("explanation-text");
+  const jokeCard = document.getElementById("joke-card");
+  const jokeText = document.getElementById("joke-text");
+
+  const surpriseModal = document.getElementById("surprise-modal");
+  const modalIcon = document.getElementById("modal-icon");
+  const modalTitle = document.getElementById("modal-title");
+  const modalDesc = document.getElementById("modal-desc");
+  const btnModalGo = document.getElementById("btn-modal-go");
+
+  function formatSafeText(raw) {
+    const escaped = String(raw)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+    return escaped.replace(/\*([^*]+)\*/g, "<em>$1</em>");
+  }
+
+  function shuffle(array) {
+    const arr = array.slice();
+    for (let i = arr.length - 1; i > 0; i--) {
+      let randVal = Math.random();
+      if (typeof window !== "undefined" && window.crypto && window.crypto.getRandomValues) {
+        const buf = new Uint32Array(1);
+        window.crypto.getRandomValues(buf);
+        randVal = buf[0] / 4294967296;
+      }
+      const j = Math.floor(randVal * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  }
+
+  function showScreen(name) {
+    Object.values(screens).forEach(s => s.classList.remove("active"));
+    screens[name].classList.add("active");
+
+    btnStart.classList.toggle("hidden", name !== "welcome");
+    btnNext.classList.toggle("hidden", name !== "game" || !state.answered);
+    btnRestart.classList.toggle("hidden", name !== "results");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function getMultiplier(streakCount) {
+    const mult = 1 + streakCount * 0.5;
+    return Math.min(3, mult);
+  }
+
+  function updateHeader() {
+    const total = state.deck.length;
+    const currentNum = state.currentIndex + 1;
+    progressText.textContent = `Pregunta ${currentNum} de ${total}`;
+    const mult = getMultiplier(state.streak);
+    streakBadge.textContent = `🔥 ${state.streak} (×${String(mult).replace(".", ",")})`;
+    scoreBadge.textContent = `💎 ${state.score} pts`;
+
+    const pct = Math.round(((state.answered ? currentNum : state.currentIndex) / total) * 100);
+    progressFill.style.width = `${pct}%`;
+    progressBarContainer.setAttribute("aria-valuenow", String(pct));
+  }
+
+  function getNextJoke() {
+    if (state.jokePool.length === 0) {
+      state.jokePool = shuffle(JOKES);
+    }
+    return state.jokePool.pop();
+  }
+
+  function startGame() {
+    const prevFirstKey = state.lastQuestionKey;
+    let shuffledQuestions = shuffle(QUESTIONS);
+
+    if (shuffledQuestions.length > 1 && shuffledQuestions[0].question === prevFirstKey) {
+      const swapIdx = 1 + Math.floor(Math.random() * (shuffledQuestions.length - 1));
+      [shuffledQuestions[0], shuffledQuestions[swapIdx]] = [shuffledQuestions[swapIdx], shuffledQuestions[0]];
+    }
+
+    const preparedDeck = shuffledQuestions.map(q => {
+      const correctText = q.options[q.correctIndex];
+      const shuffledOptions = shuffle(q.options);
+      return {
+        topic: q.topic,
+        question: q.question,
+        options: shuffledOptions,
+        correctText: correctText,
+        explanation: q.explanation
+      };
+    });
+
+    state = {
+      deck: preparedDeck,
+      lastQuestionKey: preparedDeck.length > 0 ? preparedDeck[0].question : "",
+      currentIndex: 0,
+      score: 0,
+      correctCount: 0,
+      streak: 0,
+      bestStreak: 0,
+      surprisesFound: 0,
+      preSurprisesUsed: 0,
+      lastPreSurpriseIndex: -99,
+      activeSurprise: null,
+      answered: false,
+      jokePool: shuffle(JOKES),
+      modalOpen: false
+    };
+
+    showScreen("game");
+    prepareQuestion();
+  }
+
+  function prepareQuestion() {
+    state.answered = false;
+    state.activeSurprise = null;
+    btnNext.classList.add("hidden");
+    feedbackArea.classList.remove("visible");
+    chestToast.style.display = "none";
+    jokeCard.style.display = "none";
+    activeSurpriseTag.style.display = "none";
+
+    const idx = state.currentIndex;
+    const total = state.deck.length;
+    const maxPreSurprises = Math.floor(total / 5);
+
+    const canTriggerPreSurprise =
+      idx >= 2 &&
+      idx - state.lastPreSurpriseIndex > 1 &&
+      state.preSurprisesUsed < maxPreSurprises &&
+      Math.random() < 0.25;
+
+    renderQuestion();
+
+    if (canTriggerPreSurprise) {
+      const chosen = SURPRISE_TYPES[Math.floor(Math.random() * SURPRISE_TYPES.length)];
+      state.activeSurprise = chosen;
+      state.preSurprisesUsed++;
+      state.surprisesFound++;
+      state.lastPreSurpriseIndex = idx;
+
+      activeSurpriseTag.textContent = chosen.badge;
+      activeSurpriseTag.style.display = "inline-flex";
+
+      if (chosen.id === "fifty") {
+        applyFiftyFifty();
+      }
+
+      openSurpriseModal(chosen);
+    }
+  }
+
+  function openSurpriseModal(surprise) {
+    state.modalOpen = true;
+    modalIcon.textContent = surprise.icon;
+    modalTitle.textContent = surprise.title;
+    modalDesc.textContent = surprise.desc;
+    surpriseModal.classList.add("active");
+    btnModalGo.focus();
+  }
+
+  function closeSurpriseModal() {
+    state.modalOpen = false;
+    surpriseModal.classList.remove("active");
+  }
+
+  function renderQuestion() {
+    const q = state.deck[state.currentIndex];
+    updateHeader();
+
+    questionTopic.textContent = `IFCD0110 · ${q.topic}`;
+    questionText.innerHTML = formatSafeText(q.question);
+
+    optionsContainer.innerHTML = "";
+    const letters = ["A", "B", "C", "D"];
+
+    q.options.forEach((optText, i) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "option-btn";
+      btn.dataset.index = String(i);
+      btn.dataset.letter = letters[i];
+      btn.innerHTML = `
+        <span class="option-letter">${letters[i]}</span>
+        <span class="option-text">${formatSafeText(optText)}</span>
+      `;
+      btn.addEventListener("click", () => handleAnswer(i));
+      optionsContainer.appendChild(btn);
+    });
+  }
+
+  function applyFiftyFifty() {
+    const q = state.deck[state.currentIndex];
+    const buttons = Array.from(optionsContainer.querySelectorAll(".option-btn"));
+    const wrongButtons = buttons.filter((_, idx) => q.options[idx] !== q.correctText);
+    const toEliminate = shuffle(wrongButtons).slice(0, 2);
+    toEliminate.forEach(btn => {
+      btn.classList.add("eliminated");
+      btn.disabled = true;
+    });
+  }
+
+  function handleAnswer(selectedIndex) {
+    if (state.answered || state.modalOpen) return;
+    state.answered = true;
+
+    const q = state.deck[state.currentIndex];
+    const buttons = Array.from(optionsContainer.querySelectorAll(".option-btn"));
+    const selectedText = q.options[selectedIndex];
+    const isCorrect = selectedText === q.correctText;
+
+    buttons.forEach((btn, idx) => {
+      btn.disabled = true;
+      if (q.options[idx] === q.correctText) {
+        btn.classList.add("correct");
+      } else if (idx === selectedIndex && !isCorrect) {
+        btn.classList.add("wrong");
+      }
+    });
+
+    if (isCorrect) {
+      const mult = getMultiplier(state.streak);
+      const doubleFactor = state.activeSurprise && state.activeSurprise.id === "double" ? 2 : 1;
+      const earned = Math.round(100 * mult * doubleFactor);
+
+      state.score += earned;
+      state.correctCount++;
+      state.streak++;
+      if (state.streak > state.bestStreak) {
+        state.bestStreak = state.streak;
+      }
+
+      const cheer = CHEER_MESSAGES[Math.floor(Math.random() * CHEER_MESSAGES.length)];
+      feedbackBanner.className = "feedback-banner success";
+      feedbackHeading.textContent = "✅ ¡Correcto!";
+      feedbackPoints.textContent = `+${earned} pts`;
+      feedbackSubtext.textContent = cheer;
+
+      if (Math.random() < 0.18) {
+        const rewards = [50, 100, 150, 200];
+        const bonus = rewards[Math.floor(Math.random() * rewards.length)];
+        state.score += bonus;
+        state.surprisesFound++;
+        chestToast.textContent = `🎁 ¡Cofre sorpresa encontrado! +${bonus} puntos extra`;
+        chestToast.style.display = "block";
+        launchConfetti(45);
+      }
+
+      if (Math.random() < 0.17) {
+        state.surprisesFound++;
+        jokeText.innerHTML = formatSafeText(getNextJoke());
+        jokeCard.style.display = "block";
+      }
+    } else {
+      const hasShield = state.activeSurprise && state.activeSurprise.id === "shield";
+      if (!hasShield) {
+        state.streak = 0;
+      }
+
+      feedbackBanner.className = "feedback-banner error";
+      feedbackHeading.textContent = "❌ ¡Ups, no era esa!";
+      feedbackPoints.textContent = "+0 pts";
+      feedbackSubtext.innerHTML = `La respuesta correcta era: <strong>${formatSafeText(q.correctText)}</strong>. ${
+        hasShield ? "🛡️ ¡Tu escudo ha salvado la racha!" : "La racha vuelve a empezar."
+      }`;
+
+      if (Math.random() < 0.40) {
+        state.surprisesFound++;
+        jokeText.innerHTML = formatSafeText(getNextJoke());
+        jokeCard.style.display = "block";
+      }
+    }
+
+    explanationText.innerHTML = formatSafeText(q.explanation);
+    feedbackArea.classList.add("visible");
+    updateHeader();
+
+    const isLast = state.currentIndex === state.deck.length - 1;
+    btnNext.textContent = isLast ? "🏆 Ver Resultados" : "Siguiente Pregunta ➔";
+    btnNext.classList.remove("hidden");
+  }
+
+  function nextStep() {
+    if (state.currentIndex < state.deck.length - 1) {
+      state.currentIndex++;
+      prepareQuestion();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } else {
+      showResults();
+    }
+  }
+
+  function showResults() {
+    showScreen("results");
+    const total = state.deck.length;
+    const pct = Math.round((state.correctCount / total) * 100);
+
+    document.getElementById("final-score").textContent = `${state.score} pts`;
+    document.getElementById("metric-accuracy").textContent = `${pct}%`;
+    document.getElementById("metric-fraction").textContent = `${state.correctCount} / ${total}`;
+    document.getElementById("metric-streak").textContent = `${state.bestStreak}`;
+    document.getElementById("metric-surprises").textContent = `${state.surprisesFound}`;
+
+    const trophy = document.getElementById("result-trophy");
+    const msgBox = document.getElementById("motivation-box");
+
+    if (pct >= 90) {
+      trophy.textContent = "👑";
+      msgBox.textContent = "¡Sobresaliente absoluto! Dominas formularios, tablas y multimedia HTML5 como un profesional.";
+      launchConfetti(140);
+    } else if (pct >= 75) {
+      trophy.textContent = "🏆";
+      msgBox.textContent = "¡Notable alto! Tienes una base muy sólida para superar con éxito el módulo IFCD0110.";
+      launchConfetti(90);
+    } else if (pct >= 55) {
+      trophy.textContent = "🎯";
+      msgBox.textContent = "¡Aprobado con buen ritmo! Repasa un par de atributos de formularios y semántica de texto para ir a por el 10.";
+    } else if (pct >= 35) {
+      trophy.textContent = "🛠️";
+      msgBox.textContent = "¡Buen intento! Ya conoces varias etiquetas clave; lee las explicaciones didácticas y vuelve a intentarlo.";
+    } else {
+      trophy.textContent = "📚";
+      msgBox.textContent = "¡Toca abrir el editor de código y practicar! Cada intento te acerca más a dominar HTML5.";
+    }
+  }
+
+  function launchConfetti(count) {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const canvas = document.getElementById("confetti-canvas");
+    const ctx = canvas.getContext("2d");
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    const colors = ["#ff7b00", "#ffa726", "#ffd166", "#ff5400", "#00e676"];
+    const pieces = Array.from({ length: count }, () => ({
+      x: Math.random() * canvas.width,
+      y: -20 - Math.random() * 120,
+      w: 8 + Math.random() * 6,
+      h: 6 + Math.random() * 6,
+      color: colors[Math.floor(Math.random() * colors.length)],
+      vx: -2 + Math.random() * 4,
+      vy: 3 + Math.random() * 4,
+      rot: Math.random() * Math.PI * 2,
+      vrot: -0.1 + Math.random() * 0.2
+    }));
+
+    let frame = 0;
+    function tick() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      pieces.forEach(p => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.rot += p.vrot;
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        ctx.restore();
+      });
+      frame++;
+      if (frame < 130) {
+        requestAnimationFrame(tick);
+      } else {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+    }
+    requestAnimationFrame(tick);
+  }
+
+  btnStart.addEventListener("click", startGame);
+  btnNext.addEventListener("click", nextStep);
+  btnRestart.addEventListener("click", startGame);
+  btnModalGo.addEventListener("click", closeSurpriseModal);
+
+  document.addEventListener("keydown", (e) => {
+    if (state.modalOpen) {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        closeSurpriseModal();
+      }
+      return;
+    }
+
+    if (screens.welcome.classList.contains("active") && e.key === "Enter") {
+      e.preventDefault();
+      startGame();
+      return;
+    }
+
+    if (screens.results.classList.contains("active") && e.key === "Enter") {
+      e.preventDefault();
+      startGame();
+      return;
+    }
+
+    if (screens.game.classList.contains("active")) {
+      if (!state.answered) {
+        const keyMap = { a: 0, b: 1, c: 2, d: 3 };
+        const idx = keyMap[e.key.toLowerCase()];
+        if (idx !== undefined) {
+          const btn = optionsContainer.querySelectorAll(".option-btn")[idx];
+          if (btn && !btn.disabled) {
+            e.preventDefault();
+            handleAnswer(idx);
+          }
+        }
+      } else if (e.key === "Enter") {
+        e.preventDefault();
+        nextStep();
+      }
+    }
+  });
+})();
+</script>
+</body>
+</html>
